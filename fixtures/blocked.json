@@ -1,0 +1,55 @@
+{
+  "services": [
+    "emitter",
+    "reporter"
+  ],
+  "requires": {},
+  "rollout": [
+    "emitter",
+    "reporter"
+  ],
+  "links": [
+    {
+      "producer": "emitter",
+      "consumer": "reporter",
+      "emit": {
+        "old": {
+          "fields": {
+            "id": "integer"
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "new": {
+          "fields": {
+            "id": "integer",
+            "region": "string"
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      "read": {
+        "old": {
+          "fields": {
+            "id": "integer"
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "new": {
+          "fields": {
+            "id": "number",
+            "region": "string"
+          },
+          "required": [
+            "id"
+          ]
+        }
+      }
+    }
+  ]
+}
