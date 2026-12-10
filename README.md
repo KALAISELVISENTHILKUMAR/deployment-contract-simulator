@@ -1,5 +1,13 @@
 # Deployment Contract Simulator
 
+Checks rolling deployment compatibility on GitHub Actions without touching a cluster.
+
+## Run online
+
+Open the [verified GitHub Actions run](https://github.com/KALAISELVISENTHILKUMAR/deployment-contract-simulator/actions/runs/48583309318) for the decision summary and 11 passing tests. This workflow runs on pushes to `main` or when started manually. It evaluates `ci-input/rollout.json`. Use the declared schema in `fixtures/expand.json`; a mixed-version incompatibility or dependency cycle blocks the run. Use only sanitized designs suitable for a public repo.
+
+This is event-driven CI, not an always-on service.
+
 A local Python dry run for a planned rolling deployment. It asks: can every version of a producer that might be live send a payload every live version of its consumer is declared to accept? This is an AI-assisted portfolio reference using synthetic services only. It does not deploy, inspect networks, or require credentials.
 
 ## Run it
