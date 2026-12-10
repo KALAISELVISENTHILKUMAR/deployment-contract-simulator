@@ -1,0 +1,31 @@
+name: Rollout compatibility gate
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Run regression tests
+        run: python3 -B -m unittest discover -v
+      - name: Check decisions and show readable results
+        shell: bash
+        run: |
+          expect() { want="$1"; shift; actual=0; "$@" || actual=$?; if [ "$actual" -ne "$want" ]; then printf 'Expected exit %s, got %s\n' "$want" "$actual" >&2; return 1; fi; }
+          python3 -B deployment_contract.py fixtures/expand.json > "$RUNNER_TEMP/expand.json"
+          expect 1 python3 -B deployment_contract.py fixtures/blocked.json > "$RUNNER_TEMP/blocked.json"
+          expect 1 python3 -B deployment_contract.py fixtures/cycle.json > "$RUNNER_TEMP/cycle.json"
+          printf '# Rollout compatibility gate\n\n| Scenario | Decision |\n|---|---|\n| Expand consumer first | Pass |\n| Incompatible mixed-version traffic | Blocked as expected |\n| Dependency cycle | Blocked as expected |\n' >> "$GITHUB_STEP_SUMMARY"
+          if test -f ci-input/rollout.json; then
+            printf '\nEvaluating the committed rollout contract.\n' >> "$GITHUB_STEP_SUMMARY"
+            python3 -B deployment_contract.py ci-input/rollout.json >/dev/null
+          fi
